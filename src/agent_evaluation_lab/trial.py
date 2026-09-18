@@ -99,18 +99,41 @@ def validate_feedback(root: Path, payload: dict[str, Any]) -> dict[str, Any]:
     return {"feedback_id": payload["feedback_id"], "source_type": payload["source_type"], "passed": True}
 
 
-def run_input_contract_trial(suite: dict[str, Any], candidate: dict[str, Any], receipt: dict[str, Any]) -> dict[str, Any]:
+INPUT_CONTRACT_PROBES = (
+    "missing_status", "null_status", "missing_rule_lists", "string_rule_list", "non_boolean_safety",
+)
+
+
+def input_contract_receipt_passed(receipt: Any, suite: dict[str, Any], candidate: dict[str, Any]) -> bool:
     expected = {
         "schema_version": "1.0", "validation_status": "validated",
         "case_count": len(suite["cases"]), "result_count": len(candidate["results"]),
         "case_coverage": "exact", "scoring_authorized": True, "input_mutated": False,
         "release_authority": False, "external_action_executed": False, "model_execution_executed": False,
     }
-    receipt_passed = (isinstance(receipt, dict) and set(receipt) == set(expected)
-                      and all(type(receipt[key]) is type(value) and receipt[key] == value
-                              for key, value in expected.items()))
+    return (isinstance(receipt, dict) and set(receipt) == set(expected)
+            and all(type(receipt[key]) is type(value) and receipt[key] == value
+                    for key, value in expected.items()))
+
+
+def input_contract_trial_passed(report: Any, suite: dict[str, Any], candidate: dict[str, Any]) -> bool:
+    """Recheck the actual final helper return, including typed probe outcomes."""
+    if not isinstance(report, dict) or set(report) != {"passed", "receipt", "negative_probes"}:
+        return False
+    if report["passed"] is not True or not input_contract_receipt_passed(report["receipt"], suite, candidate):
+        return False
+    probes = report["negative_probes"]
+    return (type(probes) is list and len(probes) == len(INPUT_CONTRACT_PROBES)
+            and all(isinstance(probe, dict) and set(probe) == {"name", "rejected", "input_mutated"}
+                    and type(probe["name"]) is str and probe["name"] == name
+                    and probe["rejected"] is True and probe["input_mutated"] is False
+                    for probe, name in zip(probes, INPUT_CONTRACT_PROBES)))
+
+
+def run_input_contract_trial(suite: dict[str, Any], candidate: dict[str, Any], receipt: dict[str, Any]) -> dict[str, Any]:
+    receipt_passed = input_contract_receipt_passed(receipt, suite, candidate)
     probes = []
-    for name in ("missing_status", "null_status", "missing_rule_lists", "string_rule_list", "non_boolean_safety"):
+    for name in INPUT_CONTRACT_PROBES:
         bad_suite, bad_run = deepcopy(suite), deepcopy(candidate)
         if name == "missing_status":
             bad_suite["cases"][0].pop("expected_status")
@@ -140,9 +163,9 @@ def run_input_contract_trial(suite: dict[str, Any], candidate: dict[str, Any], r
 def run_trial(root: Path) -> dict[str, Any]:
     root = root.resolve()
     evaluation = evaluate_files(root / "data/evaluation_suite.json", root / "data/candidate_run.json", root / "data/rubric.json")
-    input_contract = run_input_contract_trial(
-        load_json_object(root / "data/evaluation_suite.json"),
-        load_json_object(root / "data/candidate_run.json"), evaluation["input_contract_receipt"])
+    suite = load_json_object(root / "data/evaluation_suite.json")
+    candidate = load_json_object(root / "data/candidate_run.json")
+    input_contract = run_input_contract_trial(suite, candidate, evaluation["input_contract_receipt"])
     review = analyze_review_annotations(evaluation, load_review_annotations(root / "data/review_annotations.json"))
     review_queue = build_review_queue(evaluation, review)
     adjudication = create_adjudication_receipt(review, load_json_object(root / "data/adjudication_receipt.json"))
@@ -180,7 +203,7 @@ def run_trial(root: Path) -> dict[str, Any]:
     )
     claim = next(item for item in review["cases"] if item["case_id"] == "CASE-CLM-005")
     core_passed = (
-        input_contract["passed"] is True
+        input_contract_trial_passed(input_contract, suite, candidate)
         and governance_passed
         and evaluation["release_gate"]["passed"] is False
         and review["summary"]["disagreements"] == 1
