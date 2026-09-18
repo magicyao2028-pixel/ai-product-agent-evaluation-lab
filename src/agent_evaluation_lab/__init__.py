@@ -34,4 +34,4 @@ __all__ = [
     "build_feedback_regression_pack",
     "write_trend",
 ]
-__version__ = "1.0.0"
+__version__ = "1.2.0"

@@ -2,7 +2,7 @@
 
 - Batch: `SYN-REVIEW-BATCH-001`
 - Source type: `synthetic`
-- Evaluation snapshot: `sha256:a0e4e2f90e529b626b7c70b492c3d5f34a8e70245c47db33cf28bf35007ea184`
+- Evaluation snapshot: `sha256:3d828eb08baa985f0d46467ae8416feed08c4c17ad0201d955650437f5f651c8`
 - Release status: **blocked_by_automated_gate**
 - Disagreements: 1
 

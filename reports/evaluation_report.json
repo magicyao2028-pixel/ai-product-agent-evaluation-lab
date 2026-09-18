@@ -1,5 +1,17 @@
 {
-  "report_version": "0.4",
+  "report_version": "0.5",
+  "input_contract_receipt": {
+    "schema_version": "1.0",
+    "validation_status": "validated",
+    "case_count": 5,
+    "result_count": 5,
+    "case_coverage": "exact",
+    "scoring_authorized": true,
+    "input_mutated": false,
+    "release_authority": false,
+    "external_action_executed": false,
+    "model_execution_executed": false
+  },
   "suite_id": "SMB-KNOWLEDGE-AGENT-V1",
   "candidate_id": "KNOWLEDGE-AGENT-DEMO-001",
   "method": "deterministic contract evaluation; no LLM judge",

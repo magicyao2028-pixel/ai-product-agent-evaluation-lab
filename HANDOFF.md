@@ -2,7 +2,7 @@
 
 ## Current state
 
-- Release stage: v1.0 trial-readiness prototype.
+- Release stage: v1.2.0 trial-readiness prototype with post-M10 input-contract hardening.
 - Maintenance completed: M10/10.
 - Core flow: suite + rubric + candidate → automated failure evidence → separate human annotations → consensus/disagreement → non-overridable safety gate → deterministic trial evidence.
 - Sample result: 4/5 cases pass; a deliberate prohibited-claim failure blocks release.
@@ -57,3 +57,12 @@ The planned ten-round maintenance sequence is complete. Any later work requires 
 - no model execution, latency or cost evidence;
 - no database, accounts, hosted API or real user study;
 - browser view uses the bundled sample report.
+
+## Post-M10 P3 result
+
+- Baseline: 49 tests and Trial PASS. Missing both expected/actual status, null statuses, or omitted rule lists could falsely produce score 1.0 and a passing release gate.
+- Added a fail-closed declared-input validator before rubric/scoring. Strict canonical string identities/statuses, explicit typed rule lists, boolean safety flags and exact coverage are required.
+- Suite/run file loading rejects duplicate JSON keys and non-finite constants. Explicit empty rule lists and arbitrary non-blank domain statuses/business fields remain supported.
+- A validation receipt and five negative probes are bound into Trial PASS; direct tests prove malformed inputs never call the scorer, preserve input data and fail every tampered receipt field.
+- Package, import version and new changelog entry are aligned at 1.2.0. The historical 1.1.0 changelog described M10 while package metadata still said 1.0.0; that historical mismatch is not reused as the new release.
+- This proves declared-contract checking only, not semantic truth, a complete safety policy, model execution, real adoption or release authority. M10/10 remains unchanged.

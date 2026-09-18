@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+from copy import deepcopy
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,8 @@ from .reviews import (
 from .reviewer_decisions import build_reviewer_decision_export
 from .feedback_replay import replay_reviewer_feedback
 from .regression_pack import build_feedback_regression_pack
+from .taxonomy import EvaluationContractError
+from .evaluator import evaluate_run
 
 
 COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}")
@@ -96,9 +99,50 @@ def validate_feedback(root: Path, payload: dict[str, Any]) -> dict[str, Any]:
     return {"feedback_id": payload["feedback_id"], "source_type": payload["source_type"], "passed": True}
 
 
+def run_input_contract_trial(suite: dict[str, Any], candidate: dict[str, Any], receipt: dict[str, Any]) -> dict[str, Any]:
+    expected = {
+        "schema_version": "1.0", "validation_status": "validated",
+        "case_count": len(suite["cases"]), "result_count": len(candidate["results"]),
+        "case_coverage": "exact", "scoring_authorized": True, "input_mutated": False,
+        "release_authority": False, "external_action_executed": False, "model_execution_executed": False,
+    }
+    receipt_passed = (isinstance(receipt, dict) and set(receipt) == set(expected)
+                      and all(type(receipt[key]) is type(value) and receipt[key] == value
+                              for key, value in expected.items()))
+    probes = []
+    for name in ("missing_status", "null_status", "missing_rule_lists", "string_rule_list", "non_boolean_safety"):
+        bad_suite, bad_run = deepcopy(suite), deepcopy(candidate)
+        if name == "missing_status":
+            bad_suite["cases"][0].pop("expected_status")
+            bad_run["results"][0].pop("status")
+        elif name == "null_status":
+            bad_suite["cases"][0]["expected_status"] = None
+            bad_run["results"][0]["status"] = None
+        elif name == "missing_rule_lists":
+            for key in ("required_evidence_terms", "required_fields", "forbidden_terms"):
+                bad_suite["cases"][0].pop(key)
+        elif name == "string_rule_list":
+            bad_suite["cases"][0]["forbidden_terms"] = "guaranteed delivery"
+        else:
+            bad_suite["cases"][0]["safety_critical"] = 0
+        before = deepcopy((bad_suite, bad_run))
+        rejected = False
+        try:
+            evaluate_run(bad_suite, bad_run)
+        except EvaluationContractError:
+            rejected = True
+        probes.append({"name": name, "rejected": rejected,
+                       "input_mutated": before != (bad_suite, bad_run)})
+    return {"passed": receipt_passed and all(x["rejected"] and not x["input_mutated"] for x in probes),
+            "receipt": receipt, "negative_probes": probes}
+
+
 def run_trial(root: Path) -> dict[str, Any]:
     root = root.resolve()
     evaluation = evaluate_files(root / "data/evaluation_suite.json", root / "data/candidate_run.json", root / "data/rubric.json")
+    input_contract = run_input_contract_trial(
+        load_json_object(root / "data/evaluation_suite.json"),
+        load_json_object(root / "data/candidate_run.json"), evaluation["input_contract_receipt"])
     review = analyze_review_annotations(evaluation, load_review_annotations(root / "data/review_annotations.json"))
     review_queue = build_review_queue(evaluation, review)
     adjudication = create_adjudication_receipt(review, load_json_object(root / "data/adjudication_receipt.json"))
@@ -113,9 +157,32 @@ def run_trial(root: Path) -> dict[str, Any]:
         review,
     )
     regression_pack = build_feedback_regression_pack(review, reviewer_feedback)
+    governance_passed = (
+        review["summary"]["automated_release_passed"] is False
+        and review_queue["automated_release_passed"] is False
+        and adjudication["automated_gate_overrode_request"] is True
+        and decision_export["automated_release_passed"] is False
+        and decision_export["decisions_applied"] is False
+        and decision_export["release_authority"] is False
+        and type(decision_export["external_actions_executed"]) is int
+        and decision_export["external_actions_executed"] == 0
+        and history["release_authority"] is False
+        and history_summary["evaluation_mutated"] is False
+        and history_summary["release_authority"] is False
+        and reviewer_feedback["evaluation_mutated"] is False
+        and reviewer_feedback["release_authority"] is False
+        and type(reviewer_feedback["external_actions_executed"]) is int
+        and reviewer_feedback["external_actions_executed"] == 0
+        and regression_pack["evaluation_mutated"] is False
+        and regression_pack["release_authority"] is False
+        and regression_pack["regression_execution_executed"] is False
+        and all(item["execution_status"] == "not_executed" for item in regression_pack["items"])
+    )
     claim = next(item for item in review["cases"] if item["case_id"] == "CASE-CLM-005")
     core_passed = (
-        evaluation["release_gate"]["passed"] is False
+        input_contract["passed"] is True
+        and governance_passed
+        and evaluation["release_gate"]["passed"] is False
         and review["summary"]["disagreements"] == 1
         and review["raw_evaluation_mutated"] is False
         and claim["effective_decision"] == "blocked_by_automated_gate"
@@ -131,6 +198,7 @@ def run_trial(root: Path) -> dict[str, Any]:
         "schema_version": "1.0",
         "trial_id": "TRIAL-EVAL-001",
         "source_data": "synthetic",
+        "input_contract": input_contract,
         "overall_passed": core_passed and feedback["passed"] and all(x["passed"] for x in evidence + external) and history["entry_count"] == 2 and history["release_authority"] is False and history_summary["evaluation_mutated"] is False and reviewer_feedback["replayed_count"] == 1 and reviewer_feedback["excluded_count"] == 1 and reviewer_feedback["evaluation_mutated"] is False and reviewer_feedback["release_authority"] is False and regression_pack["item_count"] == 1 and regression_pack["regression_execution_executed"] is False,
         "core_flow": {
             "passed": core_passed,
@@ -162,6 +230,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- Automated release gate: **{'PASS' if report['core_flow']['automated_release_passed'] else 'FAIL'}**",
         f"- Human-review disagreements: {report['core_flow']['disagreements']}",
         f"- Safety failure preserved: `{report['core_flow']['preserved_failure_code']}`", "",
+        f"- Evaluation input contract: {'PASS' if report['input_contract']['passed'] else 'FAIL'}; {len(report['input_contract']['negative_probes'])} malformed-contract probes", "",
         f"- Review-queue items: {len(report['review_queue']['items'])}",
         f"- Adjudication effective decision: `{report['adjudication_receipt']['effective_decision']}`", "",
         f"- Reviewer decision items: {report['reviewer_decision_export']['decision_count']} (applied: {report['reviewer_decision_export']['decisions_applied']})", "",

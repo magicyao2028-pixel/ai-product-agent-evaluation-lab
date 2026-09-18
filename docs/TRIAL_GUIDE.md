@@ -20,7 +20,9 @@ The command writes `reports/trial_report.json` and `reports/trial_report.md`.
 - the product release gate itself remains `false` because the deliberate forbidden claim is preserved;
 - two reviewers disagree on `CASE-CLM-005`;
 - the effective case decision remains `blocked_by_automated_gate`;
-- all seven evidence claims and two external-component decisions validate.
+- all fourteen evidence claims and two external-component decisions validate;
+- `input_contract.passed` is true; its actual receipt has exact case coverage, immutable inputs, no release authority and zero model/external action;
+- all five malformed-input probes reject missing status, null status, omitted rule lists, a string rule list and a non-boolean safety flag before scoring. These checks are required for `overall_passed`, not merely printed.
 
 ## Important interpretation
 

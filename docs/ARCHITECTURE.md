@@ -34,7 +34,8 @@ flowchart TB
 
 | Component | Responsibility |
 | --- | --- |
-| `evaluator.py` | Validate IDs, score cases, apply the gate and serialize reports. |
+| `input_contract.py` | Fail closed on malformed declared rules/statuses/identities and exact coverage before scoring; emit a non-authoritative receipt. |
+| `evaluator.py` | Load strict suite/run JSON, validate declared inputs, score cases, apply the gate and serialize reports. |
 | `cli.py` | Provide file input and report-output arguments. |
 | `comparison.py` | Compare named baseline and candidate reports without hiding regressions in aggregate scores. |
 | `comparison_cli.py` | Provide baseline/candidate file input and comparison-report output. |

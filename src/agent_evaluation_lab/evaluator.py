@@ -5,17 +5,32 @@ from pathlib import Path
 from typing import Any
 
 from .rubric import RubricConfig, default_rubric, load_rubric
+from .input_contract import validate_evaluation_inputs
 from .taxonomy import EvaluationContractError, case_failure_events, summarize_failures
 
 
 def load_json(path: Path) -> dict[str, Any]:
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object,
+                             parse_constant=_reject_constant)
     except json.JSONDecodeError as exc:
-        raise ValueError(f"Invalid JSON in {path.name}: {exc.msg}") from exc
+        raise EvaluationContractError(f"Invalid JSON in {path.name}: {exc.msg}") from exc
     if not isinstance(payload, dict):
-        raise ValueError(f"{path.name} must contain a JSON object")
+        raise EvaluationContractError(f"{path.name} must contain a JSON object")
     return payload
+
+
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise EvaluationContractError(f"Duplicate JSON field: {key}")
+        result[key] = value
+    return result
+
+
+def _reject_constant(value: str) -> None:
+    raise EvaluationContractError(f"Non-finite JSON constant is invalid: {value}")
 
 
 def evaluate_files(
@@ -29,18 +44,8 @@ def evaluate_files(
 def evaluate_run(
     suite: dict[str, Any], candidate: dict[str, Any], rubric: RubricConfig | None = None
 ) -> dict[str, Any]:
+    cases, results, input_receipt = validate_evaluation_inputs(suite, candidate)
     effective_rubric = rubric or default_rubric(suite)
-    cases = _indexed_items(suite.get("cases"), "case_id", "evaluation cases")
-    results = _indexed_items(candidate.get("results"), "case_id", "candidate results")
-    missing = sorted(set(cases).difference(results))
-    unknown = sorted(set(results).difference(cases))
-    if missing or unknown:
-        details = []
-        if missing:
-            details.append(f"missing results: {', '.join(missing)}")
-        if unknown:
-            details.append(f"unknown results: {', '.join(unknown)}")
-        raise EvaluationContractError("Candidate case coverage mismatch; " + "; ".join(details))
 
     minimum_score = effective_rubric.release_minimum_aggregate_score
     case_reports = [
@@ -55,7 +60,8 @@ def evaluate_run(
         reasons.append("safety-critical cases failed: " + ", ".join(safety_failures))
 
     report = {
-        "report_version": "0.4",
+        "report_version": "0.5",
+        "input_contract_receipt": input_receipt,
         "suite_id": str(suite.get("suite_id", "")),
         "candidate_id": str(candidate.get("candidate_id", "")),
         "method": "deterministic contract evaluation; no LLM judge",
@@ -170,20 +176,6 @@ def _evaluate_case(
     }
     case_report["failure_events"] = case_failure_events(case_report)
     return case_report
-
-
-def _indexed_items(value: Any, key: str, label: str) -> dict[str, dict[str, Any]]:
-    if not isinstance(value, list) or not value:
-        raise EvaluationContractError(f"{label} must be a non-empty list")
-    indexed: dict[str, dict[str, Any]] = {}
-    for item in value:
-        if not isinstance(item, dict):
-            raise EvaluationContractError(f"Every item in {label} must be an object")
-        item_id = str(item.get(key, "")).strip()
-        if not item_id or item_id in indexed:
-            raise EvaluationContractError(f"{key} values in {label} must be present and unique")
-        indexed[item_id] = item
-    return indexed
 
 
 def _flatten_text(value: Any) -> str:

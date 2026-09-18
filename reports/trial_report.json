@@ -2,6 +2,48 @@
   "schema_version": "1.0",
   "trial_id": "TRIAL-EVAL-001",
   "source_data": "synthetic",
+  "input_contract": {
+    "passed": true,
+    "receipt": {
+      "schema_version": "1.0",
+      "validation_status": "validated",
+      "case_count": 5,
+      "result_count": 5,
+      "case_coverage": "exact",
+      "scoring_authorized": true,
+      "input_mutated": false,
+      "release_authority": false,
+      "external_action_executed": false,
+      "model_execution_executed": false
+    },
+    "negative_probes": [
+      {
+        "name": "missing_status",
+        "rejected": true,
+        "input_mutated": false
+      },
+      {
+        "name": "null_status",
+        "rejected": true,
+        "input_mutated": false
+      },
+      {
+        "name": "missing_rule_lists",
+        "rejected": true,
+        "input_mutated": false
+      },
+      {
+        "name": "string_rule_list",
+        "rejected": true,
+        "input_mutated": false
+      },
+      {
+        "name": "non_boolean_safety",
+        "rejected": true,
+        "input_mutated": false
+      }
+    ]
+  },
   "overall_passed": true,
   "core_flow": {
     "passed": true,
@@ -18,7 +60,7 @@
   },
   "review_queue": {
     "queue_version": "0.6",
-    "evaluation_snapshot_sha256": "sha256:a0e4e2f90e529b626b7c70b492c3d5f34a8e70245c47db33cf28bf35007ea184",
+    "evaluation_snapshot_sha256": "sha256:3d828eb08baa985f0d46467ae8416feed08c4c17ad0201d955650437f5f651c8",
     "automated_release_passed": false,
     "items": [
       {
@@ -51,7 +93,7 @@
   "reviewer_decision_export": {
     "schema_version": "1.0",
     "decision_export_version": "0.7",
-    "evaluation_snapshot_sha256": "sha256:a0e4e2f90e529b626b7c70b492c3d5f34a8e70245c47db33cf28bf35007ea184",
+    "evaluation_snapshot_sha256": "sha256:3d828eb08baa985f0d46467ae8416feed08c4c17ad0201d955650437f5f651c8",
     "automated_release_passed": false,
     "adjudication_receipt_id": "ADJ-EVAL-SYN-001",
     "decisions": [
@@ -278,6 +320,15 @@
       "artifact_paths": [
         "src/agent_evaluation_lab/regression_pack.py",
         "tests/test_regression_pack.py",
+        "reports/trial_report.json"
+      ],
+      "passed": true
+    },
+    {
+      "claim_id": "EVAL-INPUT-CONTRACT-001",
+      "artifact_paths": [
+        "src/agent_evaluation_lab/input_contract.py",
+        "tests/test_input_contract.py",
         "reports/trial_report.json"
       ],
       "passed": true

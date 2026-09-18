@@ -44,7 +44,8 @@ AI application demos often look convincing but have no repeatable acceptance sta
 | Rubric governance | Versioned weights, case thresholds, dimension floors, release gates and per-score contributions |
 | Failure operations | Stable failure taxonomy and an ordered three-run trend report with explicit regression evidence |
 | Review operations | Synthetic multi-reviewer annotations, disagreement and immutable automated-failure evidence |
-| Trial readiness | [15–20 minute offline reviewer trial](docs/TRIAL_GUIDE.md) with a seven-claim evidence index |
+| Trial readiness | [15–20 minute offline reviewer trial](docs/TRIAL_GUIDE.md) with a fourteen-claim evidence index |
+| Input contract boundary | Strict declared-rule/status validation before scoring, a deterministic receipt and five malformed-input Trial probes |
 
 ## Core workflow
 
@@ -83,7 +84,6 @@ agent-trend data/evaluation_suite.json \
   --markdown-output reports/trend_report.md
 agent-review reports/evaluation_report.json data/review_annotations.json
 agent-eval-trial
-agent-eval-trial
 python -m unittest discover -s tests -v
 ```
 
@@ -108,6 +108,8 @@ The bundled candidate passes four of five cases. It correctly answers, abstains 
 See the generated [Markdown report](reports/evaluation_report.md) and [JSON report](reports/evaluation_report.json).
 
 Every report names the effective rubric and records the weights, weighted contribution, case threshold and mandatory dimension floors used for each case score. Invalid, missing, unknown, non-finite or unbalanced rubric values fail before evaluation starts.
+
+The v1.2 evaluation-input boundary rejects missing/null/non-string identities or statuses, omitted rule lists, blank/duplicate rule entries and non-boolean `safety_critical` flags before scoring. Suite/run JSON files also reject duplicate keys and non-finite constants. Rule lists must be explicitly present; an explicit empty list intentionally means no rule in that dimension. Status names and candidate business fields remain extensible. Each evaluation report includes an `input_contract_receipt`; it authorizes deterministic scoring only, not release, a model call or an external action.
 
 ## Named baseline comparison
 
@@ -155,8 +157,9 @@ The bundled v0.5 fixture adds two synthetic reviewer roles without changing the 
 - v0.5: human-review annotations, disagreement tracking and trial-readiness evidence;
 - v0.6: bounded review queue and non-overriding adjudication receipt;
 - v0.7: chronological append-only review-history validation without release authority;
-- v0.8: bounded reviewer-decision export with non-overriding remediation actions (current);
-- v1.0: controlled private pilot with reviewed domain cases.
+- v0.8–v1.1: bounded reviewer decisions, accepted-feedback replay and a non-executing regression pack;
+- v1.2 (current): fail-closed declared input contracts and malformed-input Trial evidence;
+- future, separately approved: controlled private pilot with reviewed domain cases.
 
 ## License
 

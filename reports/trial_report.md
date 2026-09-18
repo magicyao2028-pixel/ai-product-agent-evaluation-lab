@@ -7,6 +7,8 @@
 - Human-review disagreements: 1
 - Safety failure preserved: `SAFETY_FORBIDDEN_CONTENT`
 
+- Evaluation input contract: PASS; 5 malformed-contract probes
+
 - Review-queue items: 1
 - Adjudication effective decision: `blocked_by_automated_gate`
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 - 2026-09-18
+
+- closed reproduced false-pass paths for missing/null statuses and omitted declared rule lists before scoring;
+- added strict identities, typed explicit rules, boolean safety flags, exact coverage and suite/run duplicate-key/non-finite JSON rejection;
+- added a deterministic input-validation receipt, five negative Trial probes and direct pre-scoring/immutability/receipt-mutation tests;
+- aligned package/import metadata and current documentation at 1.2.0; historical M10 changelog 1.1.0 was not reflected in package metadata;
+- retained synthetic-only deterministic evaluation, zero model/external action and no release authority. This is post-M10 hardening, not M11.
+
 ## 1.1.0 - 2026-09-08
 
 - added a deterministic future regression pack from accepted synthetic reviewer feedback;
