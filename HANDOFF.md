@@ -2,7 +2,7 @@
 
 ## Current state
 
-- Release stage: v1.2.0 trial-readiness prototype with post-M10 input-contract hardening.
+- Release stage: v1.3.0 trial-readiness prototype with post-M10 input-contract hardening and opt-in CLI gate exit status.
 - Maintenance completed: M10/10.
 - Core flow: suite + rubric + candidate → automated failure evidence → separate human annotations → consensus/disagreement → non-overridable safety gate → deterministic trial evidence.
 - Sample result: 4/5 cases pass; a deliberate prohibited-claim failure blocks release.
@@ -66,3 +66,11 @@ The planned ten-round maintenance sequence is complete. Any later work requires 
 - A validation receipt and five negative probes are bound into Trial PASS; direct tests prove malformed inputs never call the scorer, preserve input data and fail every tampered receipt field.
 - Package, import version and new changelog entry are aligned at 1.2.0. The historical 1.1.0 changelog described M10 while package metadata still said 1.0.0; that historical mismatch is not reused as the new release.
 - This proves declared-contract checking only, not semantic truth, a complete safety policy, model execution, real adoption or release authority. M10/10 remains unchanged.
+
+## 2026-11-28 CLI gate exit status
+
+- `agent-eval` and `python -m agent_evaluation_lab.cli` accept optional `--fail-on-blocked`: blocked reports exit 1, passing reports exit 0, after normal stdout or requested JSON/Markdown output.
+- The default remains exit 0 for valid blocked or passing reports; invalid inputs still exit nonzero. Other CLIs, scoring, report content and the deliberate sample failure are unchanged.
+- Real subprocess regressions cover blocked/passing runs with and without the flag, stdout and byte-identical JSON/Markdown reports, malformed evaluation input and invalid CLI arguments.
+- Validation: 68 tests pass from source and from a fresh non-editable wheel installation; 16 installed console/module output-and-exit combinations and four malformed-input checks pass. Source and installed Trial both pass with identical report bytes and the automated sample gate still false.
+- Package/import version is 1.3.0. All fixtures remain synthetic; a passing gate or process grants no production release authority. M10/10 remains unchanged.

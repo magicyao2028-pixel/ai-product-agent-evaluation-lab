@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 - 2026-11-28
+
+- added optional `agent-eval --fail-on-blocked` (also available through the module): emit the normal report, then exit 1 for a blocked release gate or 0 for a passing gate;
+- preserved default valid-report exit 0, invalid-input failure, scoring/report content, other CLIs and the intentional synthetic sample failure;
+- added real subprocess regression coverage and documented shell/CI usage; retained synthetic-only evidence and no release authority.
+
 ## 1.2.0 - 2026-09-18
 
 - closed reproduced false-pass paths for missing/null statuses and omitted declared rule lists before scoring;

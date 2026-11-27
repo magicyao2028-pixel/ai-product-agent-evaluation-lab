@@ -93,6 +93,8 @@ To run without installation:
 PYTHONPATH=src python -m agent_evaluation_lab.cli data/evaluation_suite.json data/candidate_run.json
 ```
 
+For a shell or CI quality check, add `--fail-on-blocked` to `agent-eval` (or the module command). It emits the normal stdout report or requested JSON/Markdown files first, then exits `1` when `release_gate.passed` is `false`, or `0` when it is `true`. Without the flag, a valid evaluation still exits `0` even when blocked. Invalid inputs remain nonzero. The option only changes the main evaluation command's exit status; scores, reports and other CLIs are unchanged, and a passing gate grants no release authority.
+
 To view the static prototype locally:
 
 ```bash
@@ -158,7 +160,8 @@ The bundled v0.5 fixture adds two synthetic reviewer roles without changing the 
 - v0.6: bounded review queue and non-overriding adjudication receipt;
 - v0.7: chronological append-only review-history validation without release authority;
 - v0.8–v1.1: bounded reviewer decisions, accepted-feedback replay and a non-executing regression pack;
-- v1.2 (current): fail-closed declared input contracts and malformed-input Trial evidence;
+- v1.2: fail-closed declared input contracts and malformed-input Trial evidence;
+- v1.3 (current): opt-in `agent-eval --fail-on-blocked` exit status for shell/CI checks;
 - future, separately approved: controlled private pilot with reviewed domain cases.
 
 ## License

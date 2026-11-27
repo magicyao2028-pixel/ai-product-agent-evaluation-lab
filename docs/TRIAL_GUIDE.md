@@ -28,4 +28,6 @@ The final Trial consumer independently rechecks the actual returned receipt and 
 
 ## Important interpretation
 
+For a separate process-exit check, run `agent-eval data/evaluation_suite.json data/candidate_run.json --rubric data/rubric.json --fail-on-blocked`. Expect the complete report and exit code `1` for the intentional `CASE-CLM-005` block. Replace `data/candidate_run.json` with `data/trial_run.json` to check a passing synthetic run and exit `0`. Omit the flag to retain exit `0` for either valid run; invalid inputs remain nonzero. Adding `--json-output output/check.json --markdown-output output/check.md` writes both normal files before the gate exit. The same option works with `python -m agent_evaluation_lab.cli`; it does not change `agent-eval-trial` or its expected result above.
+
 A passing trial does not mean the candidate Agent is approved. It means the evaluator reliably preserved the known failure and its human-review disagreement. All fixtures are synthetic. A real pilot requires accountable reviewer identities, access control, retention, privacy review and a documented adjudication owner.
