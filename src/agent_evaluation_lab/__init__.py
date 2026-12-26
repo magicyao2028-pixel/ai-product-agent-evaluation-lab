@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Deterministic release-gate evaluation for AI products and Agents."""
 
 from .comparison import compare_files, compare_runs, write_comparison

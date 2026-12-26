@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 const cases = [
   {id:"CASE-RET-001",category:"grounded answer",score:1,status:"PASS",dimensions:[1,1,1,1]},
   {id:"CASE-ESC-002",category:"deadline",score:1,status:"PASS",dimensions:[1,1,1,1]},

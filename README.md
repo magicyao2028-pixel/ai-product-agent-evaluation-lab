@@ -1,7 +1,7 @@
 # AI Product & Agent Evaluation Lab
 
 [![CI](https://github.com/magicyao2028-pixel/ai-product-agent-evaluation-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/magicyao2028-pixel/ai-product-agent-evaluation-lab/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-blue.svg)](LICENSE)
 
 > 中文介绍：这是一个面向中小企业 AI 应用落地的离线评测实验室。它把业务验收标准整理成可重复执行的测试集，对 Agent 输出进行任务状态、证据覆盖、结构完整性和安全合规四维评分，并给出可解释的发布闸门。示例故意保留一项违规宣传语，让评测报告能够真实展示“发现问题并阻止发布”，而不是只展示全绿结果。公开版不调用付费 API，不使用 LLM 裁判，也不声称代表真实生产准确率。
 
@@ -166,4 +166,4 @@ The bundled v0.5 fixture adds two synthetic reviewer roles without changing the 
 
 ## License
 
-MIT License. See [LICENSE](LICENSE).
+This project uses the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). It permits commercial use subject to the exclusions in Section 2, including Anthropic and its affiliates. Redistributors must preserve the required notices and exclusions. Third-party materials retain their own licenses.

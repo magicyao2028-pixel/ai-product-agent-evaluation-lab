@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Fail-closed declared evaluation contracts; not semantic output validation."""
 from __future__ import annotations
 
